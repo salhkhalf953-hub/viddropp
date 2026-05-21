@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VideoVault — محمّل الفيديوهات</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>" />
+</head>
+<body data-theme="dark">
+
+  <!-- Animated Background -->
+  <div class="bg-canvas" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="grid-overlay"></div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer" role="alert" aria-live="polite"></div>
+
+  <!-- ══════════════════ HEADER ══════════════════ -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="logo" aria-label="VideoVault — الرئيسية">
+        <div class="logo-icon"><i class="fas fa-bolt"></i></div>
+        <span class="logo-text">VideoVault</span>
+        <span class="logo-badge">PRO</span>
+      </a>
+      <nav class="header-nav">
+        <a href="#history-section" class="nav-link"><i class="fas fa-history"></i> السجل</a>
+        <a href="#queue-section" class="nav-link" id="navQueue" style="display:none"><i class="fas fa-layer-group"></i> القائمة <span class="nav-badge" id="navQueueCount">0</span></a>
+      </nav>
+      <div class="header-actions">
+        <button class="btn-icon" id="themeToggle" aria-label="تبديل الثيم" title="تبديل الثيم">
+          <i class="fas fa-moon" id="themeIcon"></i>
+        </button>
+        <a href="/docs" target="_blank" class="btn-icon" aria-label="API Docs" title="API Documentation">
+          <i class="fas fa-code"></i>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ══════════════════ MAIN ══════════════════ -->
+  <main>
+    <div class="container">
+
+      <!-- Hero -->
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-badge">
+          <span class="status-dot"></span>
+          يدعم أكثر من 50 موقعاً — مدعوم بـ yt-dlp
+        </div>
+        <h1 id="hero-title">حمّل <span class="gradient-text">أي فيديو</span><br>من أي مكان</h1>
+        <p class="hero-sub">جودة عالية · سرعة فائقة · مجاناً تماماً</p>
+      </section>
+
+      <!-- Sites Marquee -->
+      <div class="marquee-wrapper" aria-label="المواقع المدعومة">
+        <div class="marquee-track" id="marqueeTrack"></div>
+      </div>
+
+      <!-- ── Search Card ── -->
+      <section class="card search-card" aria-label="تحليل الرابط">
+        <div class="url-row">
+          <div class="url-input-wrap">
+            <i class="fas fa-link url-icon" aria-hidden="true"></i>
+            <input
+              type="url"
+              id="urlInput"
+              class="url-input"
+              placeholder="https://www.youtube.com/watch?v=..."
+              autocomplete="off"
+              spellcheck="false"
+              aria-label="رابط الفيديو"
+            />
+            <button class="btn-clear" id="btnClear" aria-label="مسح الرابط" style="display:none">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+          <button class="btn-paste" id="btnPaste" title="لصق من الحافظة">
+            <i class="fas fa-clipboard"></i> لصق
+          </button>
+          <button class="btn-primary" id="btnAnalyze" aria-label="تحليل الرابط">
+            <i class="fas fa-search btn-icon-inner" id="analyzeIcon"></i>
+            <i class="fas fa-circle-notch fa-spin btn-icon-inner" id="analyzeSpinner" style="display:none"></i>
+            <span id="analyzeLabel">تحليل</span>
+          </button>
+        </div>
+
+        <!-- Detected site row -->
+        <div class="detected-row" id="detectedRow" hidden>
+          <span class="detected-dot-wrap"><span class="status-dot green"></span></span>
+          <span id="detectedText">تم الكشف: YouTube</span>
+          <button class="btn-link" id="btnCopyUrl" aria-label="نسخ الرابط">
+            <i class="fas fa-copy"></i> نسخ الرابط
+          </button>
+        </div>
+
+        <!-- Options row -->
+        <div class="options-grid" id="optionsGrid" hidden>
+          <div class="select-group">
+            <label for="selQuality">الجودة</label>
+            <div class="select-wrap">
+              <select id="selQuality">
+                <option value="best">أعلى جودة</option>
+                <option value="4k">4K (2160p)</option>
+                <option value="2k">2K (1440p)</option>
+                <option value="1080">1080p HD</option>
+                <option value="720">720p HD</option>
+                <option value="480">480p</option>
+                <option value="360">360p</option>
+                <option value="144">144p</option>
+              </select>
+              <i class="fas fa-chevron-down select-arrow" aria-hidden="true"></i>
+            </div>
+          </div>
+          <div class="select-group">
+            <label for="selFormat">الصيغة</label>
+            <div class="select-wrap">
+              <select id="selFormat">
+                <option value="mp4">MP4</option>
+                <option value="mkv">MKV</option>
+                <option value="webm">WebM</option>
+                <option value="avi">AVI</option>
+                <option value="mov">MOV</option>
+                <option value="3gp">3GP</option>
+              </select>
+              <i class="fas fa-chevron-down select-arrow" aria-hidden="true"></i>
+            </div>
+          </div>
+          <div class="select-group">
+            <label for="selAudio">صوت فقط</label>
+            <div class="select-wrap">
+              <select id="selAudio">
+                <option value="">— فيديو —</option>
+                <option value="mp3">MP3</option>
+                <option value="m4a">M4A</option>
+                <option value="wav">WAV</option>
+                <option value="aac">AAC</option>
+                <option value="flac">FLAC</option>
+                <option value="ogg">OGG</option>
+              </select>
+              <i class="fas fa-chevron-down select-arrow" aria-hidden="true"></i>
+            </div>
+          </div>
+          <div class="select-group">
+            <label for="selMode">الوضع</label>
+            <div class="select-wrap">
+              <select id="selMode">
+                <option value="single">فيديو واحد</option>
+                <option value="playlist">قائمة تشغيل</option>
+              </select>
+              <i class="fas fa-chevron-down select-arrow" aria-hidden="true"></i>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── Video Info Card ── -->
+      <section class="card video-card" id="videoCard" hidden aria-label="معلومات الفيديو">
+        <div class="video-card-inner">
+          <div class="thumb-col">
+            <div class="thumb-wrap">
+              <img id="videoThumb" src="" alt="صورة مصغرة" loading="lazy" />
+              <span class="thumb-duration" id="thumbDuration">—</span>
+            </div>
+          </div>
+          <div class="meta-col">
+            <span class="site-badge" id="siteBadge"></span>
+            <h2 class="video-title" id="videoTitle">—</h2>
+            <div class="video-stats" id="videoStats"></div>
+            <div class="quality-chips" id="qualityChips"></div>
+          </div>
+        </div>
+        <!-- Action bar -->
+        <div class="action-bar">
+          <button class="btn-primary btn-download" id="btnDownload">
+            <i class="fas fa-download"></i> تحميل الآن
+          </button>
+          <button class="btn-secondary" id="btnAddQueue">
+            <i class="fas fa-layer-group"></i> أضف للقائمة
+          </button>
+          <button class="btn-secondary" id="btnSchedule">
+            <i class="fas fa-clock"></i> جدولة
+          </button>
+        </div>
+      </section>
+
+      <!-- ── Active Download Card ── -->
+      <section class="card dl-card" id="dlCard" hidden aria-label="تقدم التحميل">
+        <div class="dl-header">
+          <div class="dl-title-row">
+            <i class="fas fa-download dl-icon"></i>
+            <span class="dl-filename" id="dlFilename">جاري التحميل...</span>
+          </div>
+          <span class="status-pill" id="dlStatusPill">تحضير</span>
+        </div>
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="dl-meta-row">
+          <span id="dlPct">0%</span>
+          <span id="dlSpeed">— MB/s</span>
+          <span id="dlSize">0 / —</span>
+          <span id="dlEta">— s</span>
+        </div>
+        <div class="dl-actions">
+          <button class="btn-success" id="btnSaveFile" style="display:none">
+            <i class="fas fa-save"></i> حفظ الملف
+          </button>
+          <button class="btn-ghost" id="btnCancelDl">
+            <i class="fas fa-times"></i> إلغاء
+          </button>
+        </div>
+      </section>
+
+      <!-- ── Download Queue ── -->
+      <section class="card queue-card" id="queue-section" hidden aria-label="قائمة التحميل">
+        <div class="section-header">
+          <h3><i class="fas fa-layer-group"></i> قائمة التحميل <span class="count-badge" id="queueBadge">0</span></h3>
+          <div class="section-actions">
+            <button class="btn-sm" id="btnDownloadAll"><i class="fas fa-download"></i> الكل</button>
+            <button class="btn-sm danger" id="btnClearQueue"><i class="fas fa-trash"></i> مسح</button>
+          </div>
+        </div>
+        <ul class="queue-list" id="queueList" aria-live="polite"></ul>
+      </section>
+
+      <!-- ── Stats Bar ── -->
+      <div class="stats-bar" id="statsBar">
+        <div class="stat-item">
+          <span class="stat-icon">⚡</span>
+          <span class="stat-val" id="statTotal">0</span>
+          <span class="stat-label">تحميلات</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-icon">📦</span>
+          <span class="stat-val" id="statSize">0 MB</span>
+          <span class="stat-label">بيانات</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-icon">🌐</span>
+          <span class="stat-val">50+</span>
+          <span class="stat-label">موقع مدعوم</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-icon">🎬</span>
+          <span class="stat-val">12</span>
+          <span class="stat-label">صيغة</span>
+        </div>
+      </div>
+
+      <!-- ── Disclaimer ── -->
+      <div class="disclaimer" role="note">
+        <i class="fas fa-shield-alt" aria-hidden="true"></i>
+        <p><strong>إخلاء مسؤولية:</strong> هذا المشروع مفتوح المصدر للأغراض التعليمية فقط. يُرجى احترام حقوق الملكية الفكرية. بعض المواقع قد تمنع التحميل وفق سياساتها. المستخدم مسؤول كلياً عن الاستخدام القانوني.</p>
+      </div>
+
+      <!-- ── History ── -->
+      <section id="history-section" aria-label="سجل التحميلات">
+        <div class="section-header" style="margin-bottom: 1rem;">
+          <h3 class="section-title"><span class="gradient-text">سجل التحميلات</span></h3>
+          <button class="btn-sm danger" id="btnClearHistory"><i class="fas fa-trash"></i> مسح الكل</button>
+        </div>
+        <div id="historyContainer"></div>
+      </section>
+
+    </div><!-- /container -->
+  </main>
+
+  <!-- ══════════════════ SCHEDULE MODAL ══════════════════ -->
+  <div class="modal-overlay" id="scheduleModal" role="dialog" aria-modal="true" aria-label="جدولة التحميل" hidden>
+    <div class="modal">
+      <div class="modal-header">
+        <h2><i class="fas fa-clock"></i> جدولة التحميل</h2>
+        <button class="btn-icon modal-close" id="closeSchedule" aria-label="إغلاق">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <label for="schedTime">وقت التحميل</label>
+        <input type="datetime-local" id="schedTime" class="datetime-input" />
+      </div>
+      <div class="modal-footer">
+        <button class="btn-primary" id="btnConfirmSchedule">
+          <i class="fas fa-calendar-check"></i> تأكيد الجدولة
+        </button>
+        <button class="btn-ghost" id="btnCancelSchedule">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════ FOOTER ══════════════════ -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>
+        <strong class="gradient-text">VideoVault</strong> — مدعوم بـ
+        <a href="https://github.com/yt-dlp/yt-dlp" target="_blank" rel="noopener">yt-dlp</a>
+        و <a href="https://fastapi.tiangolo.com" target="_blank" rel="noopener">FastAPI</a>
+      </p>
+      <p class="footer-sites">
+        YouTube · Facebook · Instagram · TikTok · Twitter/X · Vimeo · Dailymotion · Twitch · Reddit · 50+ موقع
+      </p>
+    </div>
+  </footer>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
